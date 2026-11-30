@@ -16,7 +16,9 @@ func Init(path string) {
 		}
 	}
 
+	//revive:disable:unhandled-error
 	file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	//revive:enable:unhandled-error
 	if err != nil {
 		log.Fatal(err)
 	}

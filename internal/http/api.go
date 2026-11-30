@@ -107,7 +107,7 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 
 	foundUser := userList[0].(models.User)
 
-	if auth.VerifyPassword(foundUser.Password, r.FormValue("password")) == false {
+	if !auth.VerifyPassword(foundUser.Password, r.FormValue("password")) {
 		writeJSON(w, http.StatusUnauthorized, models.AuthResponse{StatusCode: http.StatusUnauthorized, Message: "Invalid password"})
 		return
 	}
@@ -142,12 +142,14 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 
 func logoutSession(r *http.Request) (int, string) {
 	cookie, err := r.Cookie("session_token")
+	//revive:disable:superfluous-else
 	if errors.Is(err, http.ErrNoCookie) {
 		return http.StatusBadRequest, "no cookie was found"
 	} else if err != nil {
 		log.Println(err)
 		return http.StatusInternalServerError, "server error"
 	}
+	//revive:enable:superfluous-else
 
 	auth.SessionsMutex.Lock()
 	if _, ok := auth.Sessions[cookie.Value]; !ok {
