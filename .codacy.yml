@@ -1,0 +1,13 @@
+---
+engines:
+  golangci-lint:
+    enabled: true
+  revive:
+    enabled: true
+  govet:
+    enabled: true
+
+exclude_paths:
+  - legacy/
+  - vendor/
+  - "*.pb.go"
