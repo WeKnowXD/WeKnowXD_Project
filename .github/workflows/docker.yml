@@ -73,3 +73,51 @@ jobs:
           ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
             "$VM_USER@$VM_HOST" \
             'cd ~/weknowxd/WeKnowDocker && docker-compose pull && docker-compose up -d'
+
+# Check after deployment that checks the site
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: https://weknowxd.wtf
+    steps:
+      # Wait until the site responds
+      - name: Wait for site to come up
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            "$BASE_URL/"
+          echo "Site is up"
+
+      # Check that all containers on the VM are running
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.VM_SSH_KEY }}
+
+      - name: Check containers are running
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
+            "$VM_USER@$VM_HOST" \
+            'cd ~/weknowxd/WeKnowDocker &&
+             total=$(docker-compose ps --services | wc -l) &&
+             running=$(docker-compose ps --services --filter status=running | wc -l) &&
+             echo "$running/$total containers running" &&
+             [ "$running" -eq "$total" ]'
+
+      # Check that important pages and APIs return status 200
+      - name: Check endpoints
+        run: |
+          FAILED=0
+          for path in "/" "/register" "/login" "/search" "/weather" "/api/search?q=test" "/api/active-users"; do
+            status=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 10 "$BASE_URL$path")
+            if [ "$status" = "200" ]; then
+              echo "OK    $status  $path"
+            else
+              echo "FAIL  $status  $path"
+              FAILED=1
+            fi
+          done
+          exit $FAILED
