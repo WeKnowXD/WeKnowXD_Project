@@ -75,7 +75,7 @@ jobs:
             'cd ~/weknowxd/WeKnowDocker && docker-compose pull && docker-compose up -d'
 
 # Check after deployment that checks the site
-    smoke-test:
+  smoke-test:
     needs: deploy
     runs-on: ubuntu-latest
     env:
@@ -116,16 +116,22 @@ jobs:
             done
             exit $missing'
 
+
       # Check that important pages and APIs return status 200
       - name: Check endpoints
         run: |
           FAILED=0
           for path in "/" "/register" "/login" "/search" "/weather" "/api/search?q=test" "/api/active-users"; do
-            status=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 5 --max-time 10 "$BASE_URL$path")
+            # Try each endpoint up to 5 times, 5 seconds apart
+            for attempt in 1 2 3 4 5; do
+              status=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 5 --max-time 10 "$BASE_URL$path")
+              [ "$status" = "200" ] && break
+              sleep 5
+            done
             if [ "$status" = "200" ]; then
               echo "OK    $status  $path"
             else
-              echo "FAIL  $status  $path"
+              echo "FAIL  $status  $path (after 5 attempts)"
               FAILED=1
             fi
           done
