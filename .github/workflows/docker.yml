@@ -75,7 +75,7 @@ jobs:
             'cd ~/weknowxd/WeKnowDocker && docker-compose pull && docker-compose up -d'
 
 # Check after deployment that checks the site
-  smoke-test:
+    smoke-test:
     needs: deploy
     runs-on: ubuntu-latest
     env:
@@ -85,11 +85,12 @@ jobs:
       - name: Wait for site to come up
         run: |
           curl --fail --silent --show-error --output /dev/null \
+            --connect-timeout 5 --max-time 10 \
             --retry 5 --retry-delay 5 --retry-all-errors \
             "$BASE_URL/"
           echo "Site is up"
 
-      # Check that all containers on the VM are running
+      # Check that all expected containers on the VM are running
       - uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.VM_SSH_KEY }}
@@ -100,19 +101,27 @@ jobs:
           VM_USER: ${{ secrets.VM_USER }}
         run: |
           ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
-            "$VM_USER@$VM_HOST" \
-            'cd ~/weknowxd/WeKnowDocker &&
-             total=$(docker-compose ps --services | wc -l) &&
-             running=$(docker-compose ps --services --filter status=running | wc -l) &&
-             echo "$running/$total containers running" &&
-             [ "$running" -eq "$total" ]'
+            "$VM_USER@$VM_HOST" '
+            set -e
+            cd ~/weknowxd/WeKnowDocker
+            running=$(docker-compose ps --services --filter status=running)
+            missing=0
+            for svc in nginx-proxy acme-companion app db; do
+              if echo "$running" | grep -qx "$svc"; then
+                echo "OK    $svc"
+              else
+                echo "FAIL  $svc is not running"
+                missing=1
+              fi
+            done
+            exit $missing'
 
       # Check that important pages and APIs return status 200
       - name: Check endpoints
         run: |
           FAILED=0
           for path in "/" "/register" "/login" "/search" "/weather" "/api/search?q=test" "/api/active-users"; do
-            status=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 10 "$BASE_URL$path")
+            status=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 5 --max-time 10 "$BASE_URL$path")
             if [ "$status" = "200" ]; then
               echo "OK    $status  $path"
             else
