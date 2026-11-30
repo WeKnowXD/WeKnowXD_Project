@@ -1,3 +1,4 @@
+// Package search provides full-text search over the pages database.
 package search
 
 import (
@@ -9,6 +10,7 @@ import (
 
 const snippetLength = 800
 
+// Get runs a full-text search for q in the given language.
 func Get(db *sql.DB, q string, language string) ([]models.SearchResult, error) {
 	if q == "" {
 		return []models.SearchResult{}, nil
@@ -43,11 +45,12 @@ func Get(db *sql.DB, q string, language string) ([]models.SearchResult, error) {
 	return results, nil
 }
 
-func MakeSnippet(text string, max int) string {
-	if len(text) <= max {
+// MakeSnippet truncates text to maxLen characters at a word boundary.
+func MakeSnippet(text string, maxLen int) string {
+	if len(text) <= maxLen {
 		return text
 	}
-	cut := text[:max]
+	cut := text[:maxLen]
 	if i := strings.LastIndex(cut, " "); i > 0 {
 		cut = cut[:i]
 	}

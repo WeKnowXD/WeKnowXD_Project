@@ -1,3 +1,4 @@
+// Package auth handles authentication, session management, and password hashing.
 package auth
 
 import (
@@ -9,15 +10,18 @@ import (
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/models"
 )
 
+// Sessions holds all active session tokens mapped to their session data.
 var (
 	Sessions      map[string]models.SessionData
 	SessionsMutex sync.RWMutex
 )
 
+// Init initializes the sessions map.
 func Init() {
 	Sessions = make(map[string]models.SessionData)
 }
 
+// GenerateSessionToken returns a cryptographically random hex token.
 func GenerateSessionToken() (string, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {

@@ -1,3 +1,4 @@
+// Package http defines HTTP handlers and routing for the application.
 package http
 
 import (
@@ -6,6 +7,7 @@ import (
 	"github.com/WeKnowXD/WeKnowXD_Project/web"
 )
 
+// Router registers all application routes on mux.
 func Router(mux *http.ServeMux) {
 	mux.HandleFunc("GET /{$}", layoutHandler)
 	mux.HandleFunc("GET /register", registerHandler)
