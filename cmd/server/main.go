@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/auth"
@@ -17,5 +18,7 @@ func main() {
 	database.Init(config.DSN())
 	mux := http.NewServeMux()
 	apphttp.Router(mux)
-	http.ListenAndServe(config.Addr(), mux)
+	if err := http.ListenAndServe(config.Addr(), mux); err != nil {
+		log.Fatal(err)
+	}
 }

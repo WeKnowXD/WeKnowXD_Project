@@ -26,11 +26,11 @@ func Addr() string {
 }
 
 func DSN() string {
-	if dsn := os.Getenv("DB_DSN"); dsn != "" {
-		return dsn
+	dsn := os.Getenv("DB_DSN")
+	if dsn == "" {
+		log.Fatal("DB_DSN environment variable is not set")
 	}
-	log.Fatal("DB_DSN environment variable is not set")
-	return ""
+	return dsn
 }
 
 func LogPath() string {
