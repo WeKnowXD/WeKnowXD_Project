@@ -1,0 +1,27 @@
+name: Snyk security scan
+
+on:
+  pull_request:
+    branches: [development]
+
+permissions:
+  contents: read
+
+jobs:
+  snyk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Snyk uses `go list` to build the dependency tree, so Go must match go.mod
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: snyk/actions/setup@master
+
+      # Scan dependencies in go.mod; fails the PR on high/critical vulnerabilities
+      - name: Snyk dependency scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --severity-threshold=high
