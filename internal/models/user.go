@@ -2,6 +2,7 @@ package models
 
 import "time"
 
+// SessionData holds active session state for a logged-in user.
 type SessionData struct {
 	UserID    int
 	Username  string
@@ -9,8 +10,9 @@ type SessionData struct {
 	LastSeen  time.Time
 }
 
+// User is the database model for a registered user.
 type User struct {
-	Id       int
+	ID       int
 	Username string
 	Email    string
 	Password string

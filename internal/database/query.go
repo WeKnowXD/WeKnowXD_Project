@@ -2,6 +2,7 @@ package database
 
 import "reflect"
 
+// QueryDB runs query and scans rows into a slice of interchangeableStruct values.
 func QueryDB(interchangeableStruct reflect.Type, query string, args ...any) ([]any, error) {
 	var structArray []any
 	rows, err := DB.Query(query, args...)

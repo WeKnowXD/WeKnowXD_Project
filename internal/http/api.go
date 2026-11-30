@@ -65,7 +65,7 @@ func apiSession(w http.ResponseWriter, r *http.Request) {
 }
 
 // only exposes the number of distinct logged-in users active in the last 10 minutes
-func apiActiveUsers(w http.ResponseWriter, r *http.Request) {
+func apiActiveUsers(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"count": auth.ActiveUsers(10 * time.Minute),
 	})
@@ -121,7 +121,7 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 
 	auth.SessionsMutex.Lock()
 	auth.Sessions[token] = models.SessionData{
-		UserID:    foundUser.Id,
+		UserID:    foundUser.ID,
 		Username:  foundUser.Username,
 		ExpiresAt: time.Now().Add(24 * time.Hour),
 		LastSeen:  time.Now(),
@@ -254,7 +254,7 @@ func apiRegister(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func apiWeather(w http.ResponseWriter, r *http.Request) {
+func apiWeather(w http.ResponseWriter, _ *http.Request) {
 	data, err := weather.Get()
 	if err != nil {
 		writeJSON(w, http.StatusBadGateway, map[string]any{

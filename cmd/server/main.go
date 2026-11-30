@@ -1,3 +1,4 @@
+// Package main is the entry point for the WeKnowXD server.
 package main
 
 import (

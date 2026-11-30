@@ -1,3 +1,4 @@
+// Package weather fetches and caches weather forecasts.
 package weather
 
 import (
@@ -18,6 +19,7 @@ var (
 
 const cacheDuration = 30 * time.Minute
 
+// Get returns the current weather forecast, using a 30-minute cache.
 func Get() (map[string]any, error) {
 	cacheMutex.Lock()
 	defer cacheMutex.Unlock()

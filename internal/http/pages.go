@@ -23,14 +23,14 @@ func searchHandler(w http.ResponseWriter, r *http.Request) {
 	templates.ExecuteTemplate(w, "layout.html", data)
 }
 
-func registerHandler(w http.ResponseWriter, r *http.Request) {
+func registerHandler(w http.ResponseWriter, _ *http.Request) {
 	templates.ExecuteTemplate(w, "register.html", models.RegisterData{})
 }
 
-func loginHandler(w http.ResponseWriter, r *http.Request) {
+func loginHandler(w http.ResponseWriter, _ *http.Request) {
 	templates.ExecuteTemplate(w, "login.html", models.LoginData{})
 }
 
-func weatherHandler(w http.ResponseWriter, r *http.Request) {
+func weatherHandler(w http.ResponseWriter, _ *http.Request) {
 	templates.ExecuteTemplate(w, "weather.html", models.LoginData{})
 }
