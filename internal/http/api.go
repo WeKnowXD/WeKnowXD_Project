@@ -134,6 +134,8 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 		Expires:  time.Now().Add(24 * time.Hour),
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	fmt.Println("User", foundUser.Username, "is currently logged in with session")
