@@ -65,7 +65,7 @@ func apiSession(w http.ResponseWriter, r *http.Request) {
 }
 
 // only exposes the number of distinct logged-in users active in the last 10 minutes
-func apiActiveUsers(w http.ResponseWriter, r *http.Request) {
+func apiActiveUsers(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"count": auth.ActiveUsers(10 * time.Minute),
 	})
@@ -94,7 +94,7 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userList, err := database.QueryDB(reflect.TypeOf(models.User{}), "SELECT * FROM users WHERE username = ?", r.FormValue("username"))
+	userList, err := database.QueryDB(reflect.TypeOf(models.User{}), "SELECT * FROM users WHERE username = $1", r.FormValue("username"))
 	if err != nil {
 		log.Println(err)
 		writeJSON(w, http.StatusInternalServerError, models.AuthResponse{StatusCode: http.StatusInternalServerError, Message: "server error"})
@@ -107,7 +107,7 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 
 	foundUser := userList[0].(models.User)
 
-	if auth.VerifyPassword(foundUser.Password, r.FormValue("password")) == false {
+	if !auth.VerifyPassword(foundUser.Password, r.FormValue("password")) {
 		writeJSON(w, http.StatusUnauthorized, models.AuthResponse{StatusCode: http.StatusUnauthorized, Message: "Invalid password"})
 		return
 	}
@@ -121,7 +121,7 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 
 	auth.SessionsMutex.Lock()
 	auth.Sessions[token] = models.SessionData{
-		UserID:    foundUser.Id,
+		UserID:    foundUser.ID,
 		Username:  foundUser.Username,
 		ExpiresAt: time.Now().Add(24 * time.Hour),
 		LastSeen:  time.Now(),
@@ -134,6 +134,8 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 		Expires:  time.Now().Add(24 * time.Hour),
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	fmt.Println("User", foundUser.Username, "is currently logged in with session")
@@ -142,12 +144,14 @@ func apiLogin(w http.ResponseWriter, r *http.Request) {
 
 func logoutSession(r *http.Request) (int, string) {
 	cookie, err := r.Cookie("session_token")
+	//revive:disable:superfluous-else
 	if errors.Is(err, http.ErrNoCookie) {
 		return http.StatusBadRequest, "no cookie was found"
 	} else if err != nil {
 		log.Println(err)
 		return http.StatusInternalServerError, "server error"
 	}
+	//revive:enable:superfluous-else
 
 	auth.SessionsMutex.Lock()
 	if _, ok := auth.Sessions[cookie.Value]; !ok {
@@ -221,7 +225,7 @@ func apiRegister(w http.ResponseWriter, r *http.Request) {
 		errorMsg = "The two passwords do not match"
 	} else {
 		var existingID int
-		err := database.DB.QueryRow("SELECT id FROM users WHERE username = ?", username).Scan(&existingID)
+		err := database.DB.QueryRow("SELECT id FROM users WHERE username = $1", username).Scan(&existingID)
 		if err == nil {
 			errorMsg = "Username already taken"
 		}
@@ -240,7 +244,7 @@ func apiRegister(w http.ResponseWriter, r *http.Request) {
 
 	hashedPassword := auth.HashPassword(password)
 
-	_, err := database.DB.Exec("INSERT INTO users (username, email, password) VALUES (?, ?, ?)", username, email, hashedPassword)
+	_, err := database.DB.Exec("INSERT INTO users (username, email, password) VALUES ($1, $2, $3)", username, email, hashedPassword)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -252,7 +256,7 @@ func apiRegister(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func apiWeather(w http.ResponseWriter, r *http.Request) {
+func apiWeather(w http.ResponseWriter, _ *http.Request) {
 	data, err := weather.Get()
 	if err != nil {
 		writeJSON(w, http.StatusBadGateway, map[string]any{

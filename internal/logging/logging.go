@@ -1,3 +1,4 @@
+// Package logging sets up structured JSON logging to stdout and a log file.
 package logging
 
 import (
@@ -8,7 +9,7 @@ import (
 	"path/filepath"
 )
 
-// sends all logs as JSON to both the terminal and the log file
+// Init sets up structured JSON logging to both stdout and the log file at path.
 func Init(path string) {
 	if dir := filepath.Dir(path); dir != "." {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -16,7 +17,9 @@ func Init(path string) {
 		}
 	}
 
+	//revive:disable:unhandled-error
 	file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	//revive:enable:unhandled-error
 	if err != nil {
 		log.Fatal(err)
 	}

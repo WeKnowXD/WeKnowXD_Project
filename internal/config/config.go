@@ -1,3 +1,4 @@
+// Package config loads application configuration from environment variables.
 package config
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// Load reads .env into the process environment.
 func Load() {
 	path := ".env"
 	if root, ok := projectRoot(); ok {
@@ -18,6 +20,7 @@ func Load() {
 	}
 }
 
+// Addr returns the address the server should listen on.
 func Addr() string {
 	if port := os.Getenv("PORT"); port != "" {
 		return ":" + port
@@ -25,16 +28,16 @@ func Addr() string {
 	return ":8080"
 }
 
-func DBPath() string {
-	if path := os.Getenv("DB_PATH"); path != "" {
-		return path
+// DSN returns the PostgreSQL data source name.
+func DSN() string {
+	dsn := os.Getenv("DB_DSN")
+	if dsn == "" {
+		log.Fatal("DB_DSN environment variable is not set")
 	}
-	if root, ok := projectRoot(); ok {
-		return filepath.Join(root, "data", "whoknows.db")
-	}
-	return filepath.Join("data", "whoknows.db")
+	return dsn
 }
 
+// LogPath returns the path to the application log file.
 func LogPath() string {
 	if path := os.Getenv("LOG_PATH"); path != "" {
 		return path

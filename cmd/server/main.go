@@ -1,6 +1,8 @@
+// Package main is the entry point for the WeKnowXD server.
 package main
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/auth"
@@ -14,9 +16,10 @@ func main() {
 	config.Load()
 	logging.Init(config.LogPath())
 	auth.Init()
-	database.Init(config.DBPath())
-	database.InitFTS()
+	database.Init(config.DSN())
 	mux := http.NewServeMux()
 	apphttp.Router(mux)
-	http.ListenAndServe(config.Addr(), mux)
+	if err := http.ListenAndServe(config.Addr(), mux); err != nil {
+		log.Fatal(err)
+	}
 }
