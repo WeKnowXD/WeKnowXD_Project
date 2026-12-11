@@ -10,6 +10,7 @@ import (
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/database"
 	apphttp "github.com/WeKnowXD/WeKnowXD_Project/internal/http"
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/logging"
+	"github.com/WeKnowXD/WeKnowXD_Project/internal/metrics"
 )
 
 func main() {
@@ -19,7 +20,10 @@ func main() {
 	database.Init(config.DSN())
 	mux := http.NewServeMux()
 	apphttp.Router(mux)
-	if err := http.ListenAndServe(config.Addr(), mux); err != nil {
+
+	go metrics.StartServer(":2112")
+
+	if err := http.ListenAndServe(config.Addr(), metrics.Middleware(mux)); err != nil {
 		log.Fatal(err)
 	}
 }
