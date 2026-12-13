@@ -11,7 +11,6 @@ import (
 	apphttp "github.com/WeKnowXD/WeKnowXD_Project/internal/http"
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/logging"
 	"github.com/WeKnowXD/WeKnowXD_Project/internal/metrics"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func main() {
@@ -29,6 +28,9 @@ func main() {
 
 	mux := http.NewServeMux()
 	apphttp.Router(mux)
+
+	go metrics.StartServer(":2112")
+
 	if err := http.ListenAndServe(config.Addr(), metrics.Middleware(mux)); err != nil {
 		log.Fatal(err)
 	}
