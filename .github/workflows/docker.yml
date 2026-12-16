@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: webfactory/ssh-agent@v0.10.0
+      - uses: ./.github/actions/ssh-setup
         with:
           ssh-private-key: ${{ secrets.VM_SSH_KEY }}
 
@@ -70,7 +70,7 @@ jobs:
           VM_HOST: ${{ secrets.VM_HOST }}
           VM_USER: ${{ secrets.VM_USER }}
         run: |
-          ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
             "$VM_USER@$VM_HOST" \
             'cd ~/weknowxd/WeKnowDocker && docker-compose pull && docker-compose up -d'
 
@@ -91,7 +91,9 @@ jobs:
           echo "Site is up"
 
       # Check that all expected containers on the VM are running
-      - uses: webfactory/ssh-agent@v0.10.0
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/ssh-setup
         with:
           ssh-private-key: ${{ secrets.VM_SSH_KEY }}
 
@@ -100,7 +102,7 @@ jobs:
           VM_HOST: ${{ secrets.VM_HOST }}
           VM_USER: ${{ secrets.VM_USER }}
         run: |
-          ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
             "$VM_USER@$VM_HOST" '
             set -e
             cd ~/weknowxd/WeKnowDocker
